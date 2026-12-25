@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <link rel="canonical" href="https://surajdev.com/task-tracker/">
+  <meta name="description" content="Task Tracker is a simple Chrome task manager with a New Tab overview, custom categories, recurring reminders and a focused dashboard. Keep your tasks and attachments in your local Chrome profile.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://surajdev.com/task-tracker/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:title" content="Task Tracker — Tasks & Reminders">
+  <meta property="og:description" content="Stay on top of today's tasks and upcoming reminders, right from your Chrome New Tab.">
+  <meta property="og:image" content="https://surajdev.com/task-tracker/assets/new-tab-preview.png">
+  <link rel="icon" href="assets/task-tracker-icon.png" type="image/png">
+  <title>Task Tracker — Tasks &amp; Reminders</title>
+  <style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f7fb;
+    --bg-soft: #eef1f7;
+    --surface: #ffffff;
+    --surface-2: #f8f9fc;
+    --surface-3: #f1f4f8;
+    --ink: #172033;
+    --muted: #667085;
+    --muted-2: #667085;
+    --line: #e4e8f0;
+    --line-strong: #d7deea;
+    --accent: #ef7952;
+    --accent-strong: #b84b2f;
+    --accent-soft: #fff0e9;
+    --green: #11765f;
+    --green-soft: #e8f7f1;
+    --shadow-sm: 0 8px 24px rgba(28, 39, 60, .055);
+    --shadow-lg: 0 24px 72px rgba(28, 39, 60, .11);
+    --radius-sm: 14px;
+    --radius: 22px;
+    --radius-lg: 30px;
+    --max: 1200px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --bg-soft: #101b2d;
+      --surface: #121f32;
+      --surface-2: #17263b;
+      --surface-3: #1b2d45;
+      --ink: #f2f5fa;
+      --muted: #a6b3c6;
+      --muted-2: #7f90a8;
+      --line: #263850;
+      --line-strong: #344963;
+      --accent: #ff956f;
+      --accent-strong: #ffad8e;
+      --accent-soft: #3b2927;
+      --green: #72d2b0;
+      --green-soft: #183a37;
+      --shadow-sm: 0 8px 24px rgba(0,0,0,.18);
+      --shadow-lg: 0 26px 76px rgba(0,0,0,.32);
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+  body {
+    min-width: 320px;
+    margin: 0;
+    position: relative;
+    overflow-x: hidden;
+    background:
+      radial-gradient(ellipse 760px 520px at 93% 2%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 68%),
+      radial-gradient(ellipse 680px 460px at 0% 36%, color-mix(in srgb, #6c8fe8 5%, transparent), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { display: block; }
+  img { max-width: 100%; height: auto; }
+  a { color: inherit; }
+  button { font: inherit; }
+  .wrap { width: min(var(--max), calc(100% - 56px)); margin-inline: auto; }
+  .skip-link { position: fixed; top: 10px; left: 10px; z-index: 100; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--surface); transform: translateY(-160%); }
+  .skip-link:focus { transform: translateY(0); }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  }
+  .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+  .brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 12px; text-decoration: none; font-size: 18px; font-weight: 850; letter-spacing: -.045em; }
+  .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: linear-gradient(145deg, #ff9b77, var(--accent)); color: #32180f; box-shadow: 0 8px 20px rgba(239,121,82,.25), inset 0 1px 0 rgba(255,255,255,.45); }
+  .brand-mark svg { width: 22px; height: 22px; }
+  .nav-links { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 2.5vw, 31px); margin-left: auto; }
+  .nav-links a, .mobile-menu-panel a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; transition: color .18s ease; }
+  .nav-links a:hover, .mobile-menu-panel a:hover { color: var(--accent-strong); }
+  .nav-cta, .button {
+    min-height: 46px; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 9px;
+    padding: 0 19px; border: 1px solid transparent; border-radius: 13px;
+    background: linear-gradient(135deg, #ff9a75, var(--accent)); color: #2d190f;
+    font-size: 13px; line-height: 1.2; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer;
+    box-shadow: 0 8px 19px rgba(239,121,82,.19); transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  }
+  .nav-cta:hover, .button:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(239,121,82,.25); filter: saturate(1.06); }
+  .button.secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+  .button.secondary:hover { background: var(--surface-2); box-shadow: var(--shadow-sm); }
+  .mobile-menu { display: none; position: relative; }
+  .mobile-menu summary { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--ink); list-style: none; cursor: pointer; }
+  .mobile-menu summary::-webkit-details-marker { display: none; }
+  .mobile-menu summary svg { width: 21px; height: 21px; }
+  .mobile-menu-panel { position: absolute; top: calc(100% + 12px); right: 0; width: min(270px, calc(100vw - 30px)); display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); box-shadow: var(--shadow-lg); }
+  .mobile-menu-panel a { padding: 11px 12px; border-radius: 10px; }
+  .mobile-menu-panel a:hover { background: var(--surface-2); }
+  .mobile-menu-panel .mobile-cta { margin-top: 5px; background: var(--accent-soft); color: var(--accent-strong); }
+  .hero { position: relative; padding: clamp(58px, 7vw, 94px) 0 clamp(70px, 8vw, 104px); }
+  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; gap: clamp(34px, 5vw, 70px); }
+  .hero-copy-wrap { min-width: 0; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--accent-strong); font-size: 10px; font-weight: 900; letter-spacing: .16em; line-height: 1.4; text-transform: uppercase; }
+  .eyebrow::before { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); content: ""; }
+  h1 { max-width: 620px; margin: 20px 0 19px; font-size: clamp(43px, 5.7vw, 76px); line-height: .99; letter-spacing: -.071em; font-weight: 850; }
+  h1 span { color: var(--accent-strong); }
+  .hero-copy { max-width: 550px; margin: 0; color: var(--muted); font-size: clamp(15px, 1.35vw, 17px); line-height: 1.8; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 29px; }
+  .trust-line { display: flex; flex-wrap: wrap; gap: 13px 20px; margin-top: 26px; color: var(--muted); font-size: 12px; font-weight: 650; }
+  .trust-line span { display: inline-flex; align-items: center; gap: 7px; }
+  .trust-line svg { width: 15px; height: 15px; flex: 0 0 15px; color: var(--green); }
+  .preview-shell { min-width: 0; padding: 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 25px; background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: var(--shadow-lg); transform: perspective(1400px) rotateY(-2deg) rotateX(1deg); }
+  .preview-top { display: flex; align-items: center; gap: 7px; padding: 5px 7px 12px; }
+  .dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--line-strong); }
+  .dot:first-child { background: #ff8b78; }.dot:nth-child(2) { background: #efc36b; }.dot:nth-child(3) { background: #70c6a0; }
+  .preview-label { margin-left: auto; color: var(--muted-2); font-size: 9px; font-weight: 800; letter-spacing: .09em; }
+  .preview-shell picture, .showcase-image picture { display: block; width: 100%; }
+  .preview-shell img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; border: 1px solid var(--line); border-radius: 14px; }
+  .section { padding: clamp(66px, 7vw, 94px) 0; }
+  .section-head { max-width: 690px; margin: 0 auto clamp(30px, 4vw, 44px); text-align: center; }
+  .section-head h2 { margin: 14px 0 12px; font-size: clamp(31px, 4.2vw, 48px); line-height: 1.08; letter-spacing: -.055em; }
+  .section-head p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.75; }
+  .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+  .feature { min-width: 0; min-height: 188px; padding: 25px; border: 1px solid var(--line); border-radius: 19px; background: var(--surface); box-shadow: 0 3px 12px rgba(20,32,52,.025); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .feature:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 43%, var(--line)); box-shadow: var(--shadow-sm); }
+  .feature-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--accent-soft); color: var(--accent-strong); }
+  .feature-icon svg { width: 21px; height: 21px; }
+  .feature h3 { margin: 17px 0 7px; font-size: 16px; line-height: 1.35; letter-spacing: -.025em; }
+  .feature p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .showcase { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5.5vw, 76px); }
+  .showcase + .showcase { margin-top: clamp(54px, 7vw, 88px); }
+  .showcase.reverse .showcase-copy { order: 2; }.showcase.reverse .showcase-image { order: 1; }
+  .showcase-copy { min-width: 0; }
+  .showcase-copy h2 { margin: 14px 0 13px; font-size: clamp(29px, 3.7vw, 43px); line-height: 1.09; letter-spacing: -.055em; }
+  .showcase-copy p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
+  .showcase-image { min-width: 0; padding: 10px; overflow: hidden; border: 1px solid var(--line); border-radius: 21px; background: var(--surface); box-shadow: var(--shadow-lg); }
+  .showcase-image img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; border: 1px solid var(--line); border-radius: 13px; }
+  .bullet-list { display: grid; gap: 11px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .bullet-list li { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .bullet-list svg { width: 17px; height: 17px; flex: 0 0 17px; margin-top: 2px; color: var(--green); }
+  .frequency-band { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: 30px; padding: clamp(25px, 4vw, 42px); border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(135deg, var(--surface), var(--surface-2)); box-shadow: var(--shadow-sm); }
+  .frequency-band h2 { margin: 13px 0 8px; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.12; letter-spacing: -.05em; }
+  .frequency-band p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+  .chip { padding: 10px 15px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 750; box-shadow: 0 2px 7px rgba(20,32,52,.025); }
+  .privacy-section { padding: 45px 0 68px; }
+  .privacy-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 30px; padding: clamp(26px, 4vw, 42px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .privacy-card h2 { margin: 13px 0 9px; font-size: clamp(27px, 3.4vw, 36px); line-height: 1.12; letter-spacing: -.05em; }
+  .privacy-card p { max-width: 760px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+  .privacy-mark { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 18px; background: var(--green-soft); color: var(--green); }
+  .privacy-mark svg { width: 29px; height: 29px; }
+  .policy-section { padding: 18px 0 clamp(64px, 8vw, 100px); scroll-margin-top: 100px; }
+  .policy-card { width: min(960px, 100%); margin: 0 auto; padding: clamp(25px, 5vw, 58px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lg); }
+  .policy-card h2 { margin: 31px 0 9px; font-size: 19px; line-height: 1.35; letter-spacing: -.025em; }
+  .policy-card p, .policy-card li { color: var(--muted); font-size: 14px; line-height: 1.85; overflow-wrap: anywhere; }
+  .policy-card ul { padding-left: 22px; }
+  .policy-card a { color: var(--accent-strong); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .policy-card code { padding: 2px 6px; border-radius: 6px; background: var(--surface-2); color: var(--ink); font-size: .92em; overflow-wrap: anywhere; }
+  .policy-updated { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px !important; }
+  .policy-topline { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 19px; }
+  .policy-topline .policy-date { color: var(--muted-2); font-size: 12px; font-weight: 650; }
+  .policy-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .footer { border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 45%, transparent); padding: 25px 0 calc(25px + env(safe-area-inset-bottom)); }
+  .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; }
+  .footer-brand { color: var(--muted); font-size: 12px; }
+  .footer-brand strong { color: var(--ink); font-weight: 800; }
+  .footer-brand a { color: var(--ink); font-weight: 800; text-decoration: none; }
+  .footer-brand a:hover { color: var(--accent-strong); }
+  .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 13px 20px; }
+  .footer-links a, .copy-policy { border: 0; padding: 0; background: none; color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 750; cursor: pointer; }
+  .footer-links a:hover, .copy-policy:hover { color: var(--accent-strong); }
+  .copy-policy { display: inline-flex; align-items: center; gap: 7px; }
+  .copy-policy svg { width: 14px; height: 14px; }
+  .toast { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 60; width: max-content; max-width: calc(100vw - 32px); padding: 12px 17px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); font-size: 13px; font-weight: 750; text-align: center; opacity: 0; pointer-events: none; transform: translate(-50%, 14px); transition: opacity .18s ease, transform .18s ease; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  @media (max-width: 1020px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+    .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .showcase { gap: 32px; }
+  }
+  @media (max-width: 820px) {
+    .wrap { width: min(var(--max), calc(100% - 40px)); }
+    .nav { min-height: 70px; gap: 15px; }
+    .nav-links, .nav > .nav-cta { display: none; }
+    .mobile-menu { display: block; margin-left: auto; }
+    .hero { padding-top: 58px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 38px; }
+    .hero-copy-wrap { max-width: 700px; }
+    .preview-shell { width: min(100%, 760px); margin-inline: auto; transform: none; }
+    .showcase { gap: 25px; }
+    .showcase-copy h2 { font-size: clamp(27px, 4.2vw, 38px); }
+    .frequency-band { grid-template-columns: 1fr; gap: 21px; }
+    .chips { justify-content: flex-start; }
+  }
+  @media (max-width: 620px) {
+    .wrap { width: calc(100% - 32px); }
+    .nav { min-height: 66px; }
+    .brand { font-size: 17px; }
+    .brand-mark { width: 39px; height: 39px; border-radius: 12px; }
+    .hero { padding: 48px 0 55px; }
+    h1 { margin: 16px 0; font-size: clamp(40px, 11vw, 57px); }
+    .hero-copy { font-size: 15px; line-height: 1.75; }
+    .hero-actions { gap: 10px; margin-top: 23px; }
+    .hero-actions .button { flex: 1 1 170px; }
+    .trust-line { gap: 10px 15px; font-size: 11px; }
+    .preview-shell { padding: 8px; border-radius: 19px; }
+    .preview-shell img { border-radius: 11px; }
+    .section { padding: 58px 0; }
+    .section-head { margin-bottom: 27px; text-align: left; }
+    .section-head h2 { font-size: clamp(30px, 8vw, 39px); }
+    .section-head p { font-size: 14px; }
+    .features { grid-template-columns: 1fr; gap: 12px; }
+    .feature { min-height: 0; padding: 21px; }
+    .feature h3 { margin-top: 14px; }
+    .showcase { grid-template-columns: 1fr; gap: 22px; }
+    .showcase + .showcase { margin-top: 48px; }
+    .showcase.reverse .showcase-copy, .showcase.reverse .showcase-image { order: initial; }
+    .showcase-copy h2 { font-size: 31px; }
+    .showcase-copy p { font-size: 14px; }
+    .showcase-image { padding: 7px; border-radius: 16px; }
+    .showcase-image img { border-radius: 10px; }
+    .frequency-band { padding: 23px; border-radius: 19px; }
+    .frequency-band h2 { font-size: 28px; }
+    .chips { gap: 8px; }
+    .chip { padding: 9px 12px; font-size: 11px; }
+    .privacy-section { padding: 35px 0 48px; }
+    .privacy-card { grid-template-columns: 1fr; gap: 18px; padding: 23px; border-radius: 19px; }
+    .privacy-mark { grid-row: 1; width: 51px; height: 51px; }
+    .privacy-card h2 { font-size: 28px; }
+    .privacy-card p { font-size: 13px; }
+    .policy-section { padding: 10px 0 60px; }
+    .policy-card { padding: 22px 19px; border-radius: 19px; }
+    .policy-card p, .policy-card li { font-size: 13px; line-height: 1.8; }
+    .policy-card h2 { margin-top: 26px; font-size: 17px; }
+    .policy-actions .button { flex: 1 1 100%; }
+    .footer-inner { align-items: flex-start; flex-direction: column; gap: 14px; }
+    .footer-links { gap: 12px 17px; }
+  }
+  @media (max-width: 360px) {
+    .wrap { width: calc(100% - 26px); }
+    .brand { font-size: 16px; }
+    .hero-actions { flex-direction: column; }
+    .hero-actions .button { width: 100%; }
+    .preview-label { font-size: 8px; }
+    .footer-links { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Task Tracker home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Task Tracker</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#privacy-policy">Privacy Policy</a>
+      </nav>
+      <details class="mobile-menu">
+        <summary aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </summary>
+        <div class="mobile-menu-panel">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#privacy-policy">Privacy Policy</a>
+          <a class="mobile-cta" href="#features">Explore Task Tracker ↗</a>
+        </div>
+      </details>
+      <a class="nav-cta" href="#features">Explore Task Tracker <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy-wrap">
+          <span class="eyebrow">A simpler way to stay on track</span>
+          <h1>Your day, <span>organised.</span><br>Your reminders, on time.</h1>
+          <p class="hero-copy">Keep everyday work moving with a lightweight task manager built into your Chrome New Tab. See what needs attention today, know what is coming next, and manage everything from one clear dashboard.</p>
+          <div class="hero-actions">
+            <a class="button" href="#features">Explore features <span aria-hidden="true">↓</span></a>
+            <a class="button secondary" href="#privacy-policy">Read the Privacy Policy</a>
+          </div>
+          <div class="trust-line">
+            <span><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Local-first storage</span>
+            <span><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Recurring reminders</span>
+            <span><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Light &amp; dark themes</span>
+          </div>
+        </div>
+        <div class="preview-shell" aria-label="Task Tracker New Tab preview">
+          <div class="preview-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="preview-label">NEW TAB · TODAY &amp; UPCOMING</span></div>
+          <picture><source srcset="assets/dark-mode-preview.png" media="(prefers-color-scheme: dark)"><img src="assets/new-tab-preview.png" alt="Task Tracker New Tab showing today's tasks, upcoming reminders and Mark done actions" width="1280" height="800" fetchpriority="high"></picture>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Everything important, in one place</span>
+          <h2>Less chasing. More doing.</h2>
+          <p>Simple tools to capture tasks, stay aware of deadlines and keep recurring work from slipping through the cracks.</p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 2.8v3.5M16 2.8v3.5M4 9h16M8 13h3m-3 3h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <h3>Today &amp; Upcoming</h3>
+            <p>Open a new tab to see what is due today and what is coming next, without opening a separate planner.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.2v4.1m0 9.4v4.1M3.2 12h4.1m9.4 0h4.1M5.8 5.8l2.9 2.9m6.6 6.6 2.9 2.9m0-12.4-2.9 2.9m-6.6 6.6-2.9 2.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/></svg></div>
+            <h3>Reminders that repeat</h3>
+            <p>Schedule one-time, daily, weekly, monthly, quarterly or yearly reminders at the time that suits you.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16M4 12h16M4 18.5h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="18.5" r="2" stroke="currentColor" stroke-width="1.8"/></svg></div>
+            <h3>One clear dashboard</h3>
+            <p>Find every task in one list. Add, edit, complete, reopen or remove tasks whenever plans change.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5h6l2 2h8v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 9.5h16" stroke="currentColor" stroke-width="1.8"/></svg></div>
+            <h3>Custom categories</h3>
+            <p>Create your own categories and use them to organise different kinds of work in a way that makes sense to you.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3.8h7l4 4v12.4H7a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3.8v4.5h4M8.5 13h7m-7 3.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <h3>Useful task details</h3>
+            <p>Add remarks, numbers, URLs and supporting files to keep the context you need alongside each task.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <h3>Desktop notifications</h3>
+            <p>Get a Chrome notification when a reminder is due, with quick actions to mark it done or snooze it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="wrap">
+        <div class="showcase">
+          <div class="showcase-copy">
+            <span class="eyebrow">A quick view, every time</span>
+            <h2>Start each day knowing what matters.</h2>
+            <p>Your Chrome New Tab brings today's tasks and upcoming reminders together. See task status, check reminder times, mark work as done or open a task to make an edit.</p>
+            <ul class="bullet-list">
+              <li><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Separate Today and Upcoming lists.</li>
+              <li><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Clear Pending and Completed states.</li>
+              <li><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Compact panels that keep long lists manageable.</li>
+            </ul>
+          </div>
+          <div class="showcase-image"><picture><source srcset="assets/dark-mode-preview.png" media="(prefers-color-scheme: dark)"><img src="assets/new-tab-preview.png" alt="New Tab view with Today and Upcoming task panels" width="1280" height="800" loading="lazy"></picture></div>
+        </div>
+        <div class="showcase reverse">
+          <div class="showcase-copy">
+            <span class="eyebrow">Your work, your way</span>
+            <h2>A dashboard that stays focused.</h2>
+            <p>Use one central task list to manage active and completed work. Edit a task when details change, reopen it when it needs attention again, or remove it when it is no longer needed.</p>
+            <ul class="bullet-list">
+              <li><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Search and filter your tasks.</li>
+              <li><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Manage categories and reminders.</li>
+              <li><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Export and restore your own backup.</li>
+            </ul>
+          </div>
+          <div class="showcase-image"><img src="assets/dashboard-preview.png" alt="Task Tracker dashboard listing tasks with edit and completion actions" width="1280" height="800" loading="lazy"></div>
+        </div>
+        <div class="showcase">
+          <div class="showcase-copy">
+            <span class="eyebrow">Capture the details</span>
+            <h2>Make every reminder useful.</h2>
+            <p>Give each task a clear name, category, repeat schedule, reminder time and start date. Add remarks, links and supporting files so the information you need stays with the task.</p>
+            <ul class="bullet-list">
+              <li><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Flexible task notes and URLs.</li>
+              <li><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Optional attachments stored locally.</li>
+              <li><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Notification and snooze controls.</li>
+            </ul>
+          </div>
+          <div class="showcase-image"><img src="assets/task-form-preview.png" alt="Task Tracker form showing task name, category, reminder frequency, time, date and remarks" width="1280" height="800" loading="lazy"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="frequency-band">
+          <div>
+            <span class="eyebrow">Set the rhythm</span>
+            <h2>One reminder, or a routine.</h2>
+            <p>Choose the repeat schedule when you create a task. Task Tracker keeps the next reminder aligned with your selected schedule.</p>
+          </div>
+          <div class="chips" aria-label="Available reminder frequencies">
+            <span class="chip">Once</span><span class="chip">Daily</span><span class="chip">Weekly</span><span class="chip">Monthly</span><span class="chip">Quarterly</span><span class="chip">Yearly</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="wrap">
+        <div class="privacy-card">
+          <div>
+            <span class="eyebrow">Designed with privacy in mind</span>
+            <h2>Your tasks stay in your browser.</h2>
+            <p>Task Tracker stores task details, settings and attachments locally in your Chrome profile. It does not include account sign-in or cloud synchronisation, and it does not read your browsing history or inspect the websites you visit. You control your exports and backups.</p>
+            <div class="hero-actions">
+              <a class="button secondary" href="#privacy-policy">Read the full policy <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <div class="privacy-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5.5c0 4.2-2.8 7.7-7 9.5-4.2-1.8-7-5.3-7-9.5V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="policy-section" id="privacy-policy" aria-labelledby="privacy-policy-title">
+      <div class="wrap">
+        <article class="policy-card">
+          <div class="policy-topline">
+            <span class="eyebrow">Privacy &amp; data</span>
+            <span class="policy-date">Updated 25 December 2026</span>
+          </div>
+          <h2 id="privacy-policy-title" style="font-size:clamp(32px,5vw,46px);line-height:1.1;letter-spacing:-.05em;margin:0 0 12px">Privacy Policy</h2>
+          <p style="font-size:17px;line-height:1.75">Task Tracker is a personal task and reminder extension. It is designed to keep the information you enter on your device.</p>
+
+          <h2>Information stored by the extension</h2>
+          <p>When you use Task Tracker, you may enter or attach:</p>
+          <ul>
+            <li>Task names and categories.</li>
+            <li>Reminder frequency, reminder time, start date and completion status.</li>
+            <li>Remarks, notes and URLs that you choose to enter.</li>
+            <li>Files that you choose to attach, such as images, audio, video, PDFs and documents.</li>
+            <li>App preferences, notification settings, snooze settings and your acceptance of the in-product privacy notice.</li>
+          </ul>
+
+          <h2>How information is used</h2>
+          <p>This information is used only to provide the extension's core task-management functions: displaying your tasks, organising them by category, calculating recurring dates, scheduling reminders, showing desktop notifications, and creating or restoring backups.</p>
+
+          <h2>Where information is stored</h2>
+          <p>Task metadata and settings are stored using <code>chrome.storage.local</code>. Attachments are stored in IndexedDB within the extension's local browser profile. The extension does not send task content, remarks or attachments to Suraj Dev, a Task Tracker server, analytics services, advertising services or other third parties.</p>
+          <p>Task Tracker does not read your browsing history, inspect the contents of websites you visit, or collect information from tabs. It does not include account sign-in or cloud synchronisation.</p>
+
+          <h2>Notifications</h2>
+          <p>If desktop notifications are enabled, Chrome's notification system displays reminder information such as the task name, category and scheduled time. Depending on your operating system and notification settings, this information may be visible in notification previews on your device.</p>
+
+          <h2>Links and attachments</h2>
+          <p>URLs in your remarks are stored as text. Task Tracker does not automatically visit or fetch those URLs. If you choose to open a link or download an attachment, the destination website, browser or operating system may process that action under its own terms and privacy practices.</p>
+          <p>Files you attach remain in local extension storage. Certain common media formats and PDFs can be previewed; other file types are downloaded rather than opened in an active preview. Attachments are included when you export a backup.</p>
+
+          <h2>Backups</h2>
+          <p>When you choose Export backup, Task Tracker creates a file containing your task information, preferences and attached files. The export is initiated by you and is saved through your browser's download flow. You control where that file is stored and with whom you share it. Import backup replaces the task and attachment data currently stored by the extension.</p>
+
+          <h2>Sharing and sale</h2>
+          <p>Task Tracker does not sell, rent or share your task information or attachments with the developer or third parties. There is no Task Tracker account or developer-operated server receiving this information.</p>
+
+          <h2>Retention and deletion</h2>
+          <p>Your information remains in the browser profile while it is stored by the extension. You can delete individual tasks and attachments, or clear extension data through Chrome. Uninstalling the extension or clearing its site/extension data may remove locally stored information. Export a backup before removing the extension or clearing browser data if you want to keep a copy.</p>
+
+          <h2>Security</h2>
+          <p>Information is kept within Chrome's local extension storage and IndexedDB. Task Tracker does not create a separate encrypted vault. Anyone who can access your unlocked browser profile or exported backup may be able to view the information. Do not use Task Tracker to store passwords, authentication codes or other highly sensitive secrets.</p>
+
+          <h2>Children</h2>
+          <p>Task Tracker is a general productivity tool and is not designed specifically for children.</p>
+
+          <h2>Changes to this policy</h2>
+          <p>If the extension's data practices change, this policy and the in-product disclosure will be updated before the changed practices are introduced.</p>
+
+          <h2>Chrome Web Store User Data Policy</h2>
+          <p>Task Tracker's use and handling of user data is intended to comply with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+
+          <h2>Contact</h2>
+          <p>For questions about this policy, contact <a href="mailto:hello@surajdev.com">hello@surajdev.com</a>.</p>
+          <p class="policy-updated">Last updated: 25 December 2026</p>
+          <div class="policy-actions">
+            <a class="button secondary" href="#top">Back to top ↑</a>
+            <button class="button" type="button" id="copyPolicyInline" aria-label="Copy the privacy policy URL">Copy Privacy Policy URL</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">© <span id="year">2026</span> Task Tracker. Developed by <strong>Suraj Dev</strong>.</div>
+      <div class="footer-links">
+        <a href="#privacy-policy">Privacy Policy ↗</a>
+        <button class="copy-policy" id="copyPolicy" type="button" aria-label="Copy the privacy policy URL"><svg viewBox="0 0 20 20" fill="none"><rect x="7" y="6" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M12.5 6V4.5A1.5 1.5 0 0 0 11 3H5.5A1.5 1.5 0 0 0 4 4.5v8A1.5 1.5 0 0 0 5.5 14H7" stroke="currentColor" stroke-width="1.5"/></svg>Copy privacy policy URL</button>
+        <a href="mailto:hello@surajdev.com">Support</a>
+        <a href="https://surajdev.com" target="_blank" rel="noopener noreferrer">surajdev.com ↗</a>
+      </div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite">Privacy policy URL copied.</div>
+  <script>
+  (() => {
+    'use strict';
+    const privacyUrl = 'https://surajdev.com/task-tracker/#privacy-policy';
+    const copyButtons = [document.getElementById('copyPolicy'), document.getElementById('copyPolicyInline')].filter(Boolean);
+    const toast = document.getElementById('toast');
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    const themePreference = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const updateThemeColor = () => {
+      if (themeColorMeta && themePreference) themeColorMeta.setAttribute('content', themePreference.matches ? '#0b1220' : '#f6f7fb');
+    };
+    updateThemeColor();
+    themePreference?.addEventListener?.('change', updateThemeColor);
+    const year = document.getElementById('year');
+    if (year) year.textContent = String(new Date().getFullYear());
+
+    let toastTimer = 0;
+    const showToast = (message) => {
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2600);
+    };
+
+    const fallbackCopy = (value) => {
+      const field = document.createElement('textarea');
+      field.value = value;
+      field.setAttribute('readonly', '');
+      field.setAttribute('aria-hidden', 'true');
+      field.style.position = 'fixed';
+      field.style.left = '-9999px';
+      field.style.top = '0';
+      document.body.appendChild(field);
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      let copied = false;
+      try { copied = document.execCommand('copy'); }
+      finally { field.remove(); }
+      return copied;
+    };
+
+    copyButtons.forEach((button) => {
+      button.addEventListener('click', async () => {
+        button.setAttribute('aria-busy', 'true');
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(privacyUrl);
+          } else if (!fallbackCopy(privacyUrl)) {
+            throw new Error('Clipboard unavailable');
+          }
+          showToast('Privacy policy URL copied to clipboard.');
+        } catch (error) {
+          showToast('Copy was blocked by your browser. You can copy the URL from the address bar.');
+        } finally {
+          button.removeAttribute('aria-busy');
+        }
+      });
+    });
+
+    const mobileMenu = document.querySelector('.mobile-menu');
+    if (mobileMenu) {
+      const menuSummary = mobileMenu.querySelector('summary');
+      const syncMenuLabel = () => {
+        if (menuSummary) menuSummary.setAttribute('aria-label', mobileMenu.open ? 'Close navigation menu' : 'Open navigation menu');
+      };
+      mobileMenu.addEventListener('toggle', syncMenuLabel);
+      syncMenuLabel();
+      mobileMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => mobileMenu.removeAttribute('open'));
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && mobileMenu.open) {
+          mobileMenu.removeAttribute('open');
+          mobileMenu.querySelector('summary')?.focus();
+        }
+      });
+      document.addEventListener('click', (event) => {
+        if (mobileMenu.open && !mobileMenu.contains(event.target)) mobileMenu.removeAttribute('open');
+      });
+    }
+  })();
+</script>
+</body>
+</html>
